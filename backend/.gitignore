@@ -1,0 +1,43 @@
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+coverage/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Prisma generated client
+/src/generated/prisma/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# NestJS
+.cache/
+.nest/
+
+# IDE and editors
+.idea/
+.vscode/
+
+# AI coding tools (local configurations)
+.agents/
+.claude/
+.windsurf/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.swp

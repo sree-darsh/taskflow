@@ -1,63 +1,62 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
+import { CreateTaskDto } from './dto/create-task.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class TasksService {
-  private tasks = [
-    {
-      id: 1,
-      title: 'Learn Node.js',
-      description: 'Understand Node.js fundamentals',
-      status: 'DONE',
-    },
-    {
-      id: 2,
-      title: 'Learn NestJS',
-      description: 'Understand NestJS modules and controllers',
-      status: 'IN_PROGRESS',
-    },
-  ];
+  constructor(private readonly prisma: PrismaService) {}
 
+  // GET /tasks
   findAll() {
-    return this.tasks;
+    return this.prisma.task.findMany({
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
   }
 
-  create(dto: CreateTaskDto) {
-    const task = {
-      id: Date.now(),
-      title: dto.title,
-      description: dto.description ?? '',
-      status: dto.status ?? 'TODO',
-    };
-
-    this.tasks.push(task);
-
-    return task;
-  }
-
-  findOne(id: number) {
-    const task = this.tasks.find((task) => task.id === id);
+  // GET /tasks/:id
+  async findOne(id: number) {
+    const task = await this.prisma.task.findUnique({
+      where: { id },
+    });
 
     if (!task) {
-      throw new NotFoundException(`Task with ID ${id} not found`);
+      throw new NotFoundException(`Task ${id} not found`);
     }
 
     return task;
   }
 
-  update(id: number, dto: UpdateTaskDto) {
-    const task = this.findOne(id);
-
-    Object.assign(task, dto);
-
-    return task;
+  // POST /tasks
+  create(dto: CreateTaskDto) {
+    return this.prisma.task.create({
+      data: {
+        title: dto.title,
+        description: dto.description,
+        status: dto.status ?? 'TODO',
+      },
+    });
   }
 
-  remove(id: number) {
-    this.findOne(id);
+  // PATCH /tasks/:id
+  async update(id: number, dto: UpdateTaskDto) {
+    await this.findOne(id);
 
-    this.tasks = this.tasks.filter((task) => task.id !== id);
+    return this.prisma.task.update({
+      where: { id },
+      data: dto,
+    });
+  }
+
+  // DELETE /tasks/:id
+  async remove(id: number) {
+    await this.findOne(id);
+
+    await this.prisma.task.delete({
+      where: { id },
+    });
 
     return {
       message: 'Task deleted successfully',
